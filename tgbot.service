@@ -1,0 +1,39 @@
+[Unit]
+Description=Telegram AI Bot (OpenAI-compatible)
+Documentation=file:///opt/tgbot/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tgbot
+WorkingDirectory=/opt/tgbot
+EnvironmentFile=/opt/tgbot/.env
+ExecStart=/usr/bin/python3 -u /opt/tgbot/bot.py
+# webhook 模式请改成：ExecStart=/usr/bin/python3 -u /opt/tgbot/bot.py --webhook
+Restart=always
+RestartSec=5
+# 进程被 kill 后 5 秒自动拉起；限流/断网不会让服务退出
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+# 安全加固：只看得到自己的目录
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/tgbot/logs /opt/tgbot
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+
+# 安装步骤（Ubuntu/Debian VPS）：
+#   sudo useradd -r -s /usr/sbin/nologin -d /opt/tgbot tgbot
+#   sudo mkdir -p /opt/tgbot/logs && sudo chown -R tgbot:tgbot /opt/tgbot
+#   # 把项目文件拷进 /opt/tgbot，填好 /opt/tgbot/.env
+#   sudo cp tgbot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now tgbot
+#   sudo journalctl -u tgbot -f     # 看日志
