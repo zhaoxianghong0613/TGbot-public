@@ -8,6 +8,7 @@ app_port: 7860
 pinned: false
 ---
 
+##认准TG:@momonb8
 # Telegram AI 聊天机器人（OpenAI 兼容接口）
 
 > 上面这段 YAML 是 **Hugging Face Spaces 必需的元数据**（`sdk: docker` 让平台按 Dockerfile 构建，
