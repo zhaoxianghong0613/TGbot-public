@@ -1,0 +1,58 @@
+# Render Blueprint：在 Render 控制台 New → Blueprint，指向本仓库即可自动建服务。
+#
+# 重要：Telegram 机器人用 webhook 模式跑在 Render 上，必须满足三条
+#   1) 监听 0.0.0.0（Render 从容器外探活，127.0.0.1 探不到）
+#   2) 监听 Render 注入的 $PORT（本项目的 bot.py 已优先读 PORT）
+#   3) 有公网 https 地址（Render 自动给 xxx.onrender.com 的证书，无需自己配）
+#
+# 免费档注意：15 分钟无请求会休眠，下条消息冷启动约 30-60 秒。
+# 想不休眠需付费档，或定时 ping /health 保活。
+
+services:
+  - type: web
+    name: tgbot
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # 必填：Telegram 机器人 token（BotFather 给的）
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      # 必填：OpenAI 兼容接口
+      - key: AI_BASE_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      # webhook 相关：Render 自动注入 RENDER_EXTERNAL_URL（真实公网地址），
+      # 本程序会自动读取它推导回调地址，所以这里【不用】填域名。
+      # 想强制指定别的域名再设 WEBHOOK_BASE_URL。
+      - key: WEBHOOK_PATH
+        value: /hook
+      # 密钥必填：rand -hex 24 生成，不能留空（留空拒绝启动）
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      # 关键：Render 从容器外探活，必须监听所有网卡
+      - key: WEBHOOK_LISTEN_HOST
+        value: 0.0.0.0
+      # 聊天范围：只允许私聊 + 白名单群
+      - key: CHAT_SCOPE
+        value: private+groups
+      - key: ALLOWED_GROUP_IDS
+        sync: false            # 先留空（群消息会被忽略），抓到群 id 后填
+      # 上下文上限
+      - key: MAX_TURNS
+        value: "8"
+      - key: MAX_CHARS
+        value: "15000"
+      - key: AI_MAX_TOKENS
+        value: "800"
+      - key: LOG_LEVEL
+        value: INFO
+      # 容器内日志走 stdout（Render 收集），不写文件
+      - key: LOG_FILE
+        value: ""
