@@ -1,0 +1,13 @@
+# 本机器人只用 Python 标准库（urllib / ssl / json / threading），
+# 因此没有第三方依赖 —— 这是刻意设计：
+#   * Android（Pydroid / Termux）不需要联网装包，避开编译与网络问题
+#   * 任何 Linux 容器 / 云主机直接跑
+#   * 不需要 pip install，也就不会因为镜像源/轮子问题卡住
+#
+# 要求：Python >= 3.8（程序里用到 dataclasses / f-string / typing）
+#
+# 如果你的某个环境确实需要（比如要接代理），再自行补：
+#   httpx>=0.27      # 只用标准库就够，装了也不会被用到
+#
+# 安装（可选，通常不需要）：
+#   python3 -m pip install -r requirements.txt
