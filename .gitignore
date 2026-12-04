@@ -1,0 +1,13 @@
+# 密钥与运行产物：绝不进仓库
+.env
+.env.*
+!.env.example
+.state.json
+.state.json.tmp
+logs/
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
