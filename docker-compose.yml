@@ -1,0 +1,25 @@
+services:
+  tgbot:
+    build: .
+    container_name: tgbot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      LOG_FILE: /app/logs/bot.log
+      STATE_FILE: /app/data/state.json
+      # 镜像默认 MODE=webhook（给 Render 这类 PaaS 用）；
+      # 本机/docker compose 没有公网 https，必须显式指定长轮询，否则启动即失败。
+      MODE: run
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    # 长轮询模式不需要暴露端口。
+    # 若用 webhook 模式（command: python3 bot.py --webhook），取消下面注释并配合反代：
+    # ports:
+    #   - "127.0.0.1:8080:8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
